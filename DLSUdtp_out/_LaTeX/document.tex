@@ -179,16 +179,20 @@
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	\SingleSpacing
 	\appendix
-	\renewcommand{\thechapter}{\Alph{chapter}}
+	\renewcommand{\thechapter}{\AlphAlph{\value{chapter}}}
 	\renewcommand{\thesection}{\thechapter\arabic{section}}
 	\appto\appendix{\renewcommand\thechapter{\AlphAlph{\value{chapter}}}} % for increasing appendix chapters beyond Z, i.e. AA, AB, etc.
 	
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	\ThesisIfAppendix{A01ethics_clearance}{%
 	\chapter{Student Research Ethics Clearance}
 	\input{manuscript/A01ethics_clearance.tex}
 	\cleardoublepage
 	
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	}
+
+	\ThesisIfAppendix{A02answers_to_questions}{%
 	\chapter{Answers to Questions to this \documentType}
 	%\startcontents[chapters]
 	%\Mprintcontents 
@@ -197,6 +201,9 @@
 	\cleardoublepage
 	
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	}
+
+	\ThesisIfAppendix{A03revisions_to_the_proposal}{%
 	\chapter{Revisions to the Proposal} 
 	\label{ch:revisions_to_the_proposal}
 	%\startcontents[chapters]
@@ -206,6 +213,9 @@
 	\cleardoublepage
 	
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	}
+
+	\ThesisIfAppendix{A04revisions_to_the_final}{%
 	\chapter{Revisions to the Final} 
 	\label{ch:revisions_to_the_final}
 	%\startcontents[chapters]
@@ -215,6 +225,9 @@
 	\cleardoublepage
 	
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	}
+
+	\ThesisIfAppendix{A05usage_examples}{%
 	\chapter{Usage Examples} 
 	\label{ch:usage_examples}
 	%\startcontents[chapters]
@@ -224,31 +237,42 @@
 	\cleardoublepage
 	
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	}
+
 	\ifdefined\IncludeExtraGuides
 		\input{./format/extra_guides.ltx}
 	\fi
 
+	\ThesisIfAppendix{A06publication}{%
 	\ifPubList
 	\include{manuscript/A06publication}
 	\fi
 	\cleardoublepage
 	
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	}
+
+	\ThesisIfAppendix{A07vita}{%
 	\ifVita
 	\include{manuscript/A07vita}
 	\fi
 	\cleardoublepage
 	
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	}
+
 	\ifIndex
 	\printindex
 	\fi
 	
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	\ThesisIfAppendix{A08article_papers}{%
 	\chapter{Article Paper(s)} 
 	\label{ch:article_paper}
 	\cleardoublepage
 	\input{manuscript/A08article_papers.tex}
 	\cleardoublepage
+	}
 
+	\ThesisExtraAppendices
 \end{document}

@@ -3,6 +3,15 @@
 % The original formatting engine lives in format/.
 \input{./format/preamble.ltx}
 \input{./format/configuration.ltx}
+% Fail early if the configuration bridge predates dynamic appendix support.
+\ifdefined\ThesisIfAppendix
+\else
+  \PackageError{thesis-config}{Outdated format/configuration.ltx}{Install the matching configuration.ltx from the Configurator V3 or later update.}
+\fi
+\ifdefined\ThesisExtraAppendices
+\else
+  \PackageError{thesis-config}{Missing dynamic appendix support}{Install the matching configuration.ltx from the Configurator V3 or later update.}
+\fi
 \input{manuscript/00config.tex}
 \input{./format/postamble.ltx}
 

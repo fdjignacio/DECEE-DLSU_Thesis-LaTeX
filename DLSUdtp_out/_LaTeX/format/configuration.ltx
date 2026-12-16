@@ -6,7 +6,8 @@
 \tl_new:N \l__thesis_approval_undergrad_tl
 \tl_new:N \l__thesis_approval_grad_tl
 \msg_new:nnn { thesis-config } { unknown-part }
-  { Unknown~include-only~part~'#1'.~Use~M06--M12~or~A02--A07. }
+  { Unknown~include-only~part~'#1'.~Use~M06--M12~or~a~registered~appendix~ID/file~stem. }
+\msg_new:nnn { thesis-config } { too-many-authors } { At~most~five~authors~are~supported. }
 \msg_new:nnn { thesis-config } { no-authors }
   { At~least~one~author~is~required. }
 \cs_new_protected:Npn \__thesis_author:nn #1#2
@@ -21,14 +22,73 @@
     \clist_map_inline:nn {#1} { \__thesis_author:nn ##1 }
     \int_compare:nNnF {\l__thesis_author_int} > {0}
       { \msg_error:nn {thesis-config}{no-authors} }
+    \int_compare:nNnT {\l__thesis_author_int} > {5} { \msg_error:nn {thesis-config}{too-many-authors} }
     \cs_set:Npx \numberOfAuthors { \int_use:N \l__thesis_author_int }
   }
-\prop_put:Nnn \l__thesis_parts_prop {A02} {manuscript/A02answers_to_questions}
-\prop_put:Nnn \l__thesis_parts_prop {A03} {manuscript/A03revisions_to_the_proposal}
-\prop_put:Nnn \l__thesis_parts_prop {A04} {manuscript/A04revisions_to_the_final}
-\prop_put:Nnn \l__thesis_parts_prop {A05} {manuscript/A05usage_examples}
-\prop_put:Nnn \l__thesis_parts_prop {A06} {manuscript/A06publication}
-\prop_put:Nnn \l__thesis_parts_prop {A07} {manuscript/A07vita}
+\prop_new:N \l__thesis_appendices_prop
+\seq_new:N \l__thesis_appendices_seq
+\clist_new:N \l__thesis_selected_clist
+\tl_new:N \l__thesis_include_setting_tl
+\bool_new:N \l__thesis_partial_bool
+\msg_new:nnn {thesis-config}{bad-appendix} {Invalid~or~duplicate~appendix~'#1'.}
+\cs_new_protected:Npn \__thesis_appendix_pair:nn #1#2
+  {
+    \regex_match:nnTF {\AA[0-9]{2,}[A-Za-z_][A-Za-z0-9_-]*\Z} {#1}
+      {
+        \prop_if_in:NnTF \l__thesis_appendices_prop {#1}
+          {\msg_error:nnn {thesis-config}{bad-appendix}{#1}}
+          {
+            \seq_put_right:Nn \l__thesis_appendices_seq {#1}
+            \prop_put:Nnn \l__thesis_appendices_prop {#1}{#2}
+            \prop_put:Nnn \l__thesis_parts_prop {#1}{manuscript/#1}
+          }
+      }
+      {\msg_error:nnn {thesis-config}{bad-appendix}{#1}}
+  }
+\cs_new_protected:Npn \__thesis_appendices:n #1
+  {
+    \seq_clear:N \l__thesis_appendices_seq
+    \prop_clear:N \l__thesis_appendices_prop
+    \clist_map_inline:nn {#1} {\__thesis_appendix_pair:nn ##1}
+  }
+\__thesis_appendices:n {
+ {A01ethics_clearance}{Student~Research~Ethics~Clearance},
+ {A02answers_to_questions}{Answers~to~Questions},
+ {A03revisions_to_the_proposal}{Revisions~to~the~Proposal},
+ {A04revisions_to_the_final}{Revisions~to~the~Final},
+ {A05usage_examples}{Usage~Examples},
+ {A06publication}{Publication~List~and~Award},
+ {A07vita}{Vita},
+ {A08article_papers}{Article~Paper(s)}
+}
+% Legacy short IDs continue to work.
+\prop_put:Nnn \l__thesis_parts_prop {A01}{manuscript/A01ethics_clearance}
+\prop_put:Nnn \l__thesis_parts_prop {A02}{manuscript/A02answers_to_questions}
+\prop_put:Nnn \l__thesis_parts_prop {A03}{manuscript/A03revisions_to_the_proposal}
+\prop_put:Nnn \l__thesis_parts_prop {A04}{manuscript/A04revisions_to_the_final}
+\prop_put:Nnn \l__thesis_parts_prop {A05}{manuscript/A05usage_examples}
+\prop_put:Nnn \l__thesis_parts_prop {A06}{manuscript/A06publication}
+\prop_put:Nnn \l__thesis_parts_prop {A07}{manuscript/A07vita}
+\prop_put:Nnn \l__thesis_parts_prop {A08}{manuscript/A08article_papers}
+\NewDocumentCommand \ThesisIfAppendix {m+m}
+  {
+    \prop_if_in:NnT \l__thesis_appendices_prop {#1}
+      {
+        \bool_if:NTF \l__thesis_partial_bool
+          {\clist_if_in:NnT \l__thesis_include_clist {manuscript/#1} {#2}}
+          {#2}
+      }
+  }
+\NewDocumentCommand \ThesisExtraAppendices {} {
+  \seq_map_inline:Nn \l__thesis_appendices_seq {
+    \clist_if_in:nnF {A01ethics_clearance,A02answers_to_questions,A03revisions_to_the_proposal,A04revisions_to_the_final,A05usage_examples,A06publication,A07vita,A08article_papers}{##1} {
+      \ThesisIfAppendix{##1}{
+        \chapter{\prop_item:Nn \l__thesis_appendices_prop {##1}}
+        \include{manuscript/##1}\cleardoublepage
+      }
+    }
+  }
+}
 \prop_put:Nnn \l__thesis_parts_prop {M06} {manuscript/M06introduction}
 \prop_put:Nnn \l__thesis_parts_prop {M07} {manuscript/M07literature_review}
 \prop_put:Nnn \l__thesis_parts_prop {M08} {manuscript/M08theoretical_considerations}
@@ -40,6 +100,7 @@
   {
     \str_if_eq:nnF {#1}{all}
       {
+        \bool_set_true:N \l__thesis_partial_bool
         \clist_clear:N \l__thesis_include_clist
         \clist_map_inline:nn {#1}
           {
@@ -124,13 +185,15 @@
     approval-undergraduate .tl_set:N = \l__thesis_approval_undergrad_tl,
     approval-graduate .tl_set:N = \l__thesis_approval_grad_tl,
     hyphenation .code:n = { \hyphenation{#1} },
-    include-only .code:n = { \__thesis_include:n {#1} }
+    appendices .code:n = { \__thesis_appendices:n {#1} },
+    include-only .tl_set:N = \l__thesis_include_setting_tl
   }
 \NewDocumentCommand \ThesisSetup {+m}
   {
     \tl_set:Nn \l_tmpa_tl {#1}
     \tl_remove_all:Nn \l_tmpa_tl {\par}
     \exp_args:NnV \keys_set:nn { thesis/config } \l_tmpa_tl
+    \exp_args:NV \__thesis_include:n \l__thesis_include_setting_tl
     \ifGrad
       \cs_set:Npx \scannedApprovalSheetFileName { \exp_not:V \l__thesis_approval_grad_tl }
     \else

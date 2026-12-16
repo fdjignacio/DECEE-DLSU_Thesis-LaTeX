@@ -1,6 +1,6 @@
 # DECEE DLSU Thesis Paper LaTeX Format
 
-LaTeX template for DLSU theses, based on DLSUdtp_out (version 2020.10.22).
+LaTeX template for the Department of Electronics, Computer, and Electrical Engineering (DECEE), DLSU, based on DLSUdtp_out (version 2020.10.22).
 
 ## Where to work
 
@@ -42,18 +42,21 @@ _LaTeX/
 
 File M01 is the abstract; the legacy final-manuscript layout prints acknowledgment before abstract. File A01 loads the ethics-clearance PDF, which remains in `figure/`; file A08 embeds the separately compiled article PDF. File numbering describes source order within each series, not the generated chapter or appendix number (optional sections may be omitted). Generated front matter (title, defense and approval sheets, lists) remains assembled by the original engine. The research article is an independent LaTeX entry point and shares the relocated bibliography.
 
+## Configuration syntax
+
+Edit the values inside `\ThesisSetup{...}` in `manuscript/00config.tex`. The internal bridge `format/configuration.ltx` converts these values into the original LaTeX variables. Commas separate settings; enclose comma-containing values in braces. Ordinary LaTeX escaping still applies. Authors are entered as `{Surname}{Given names}` pairs and counted automatically. `defense-date = today` uses the compilation date; alternatively enter a date explicitly, such as `{December~16,~2026}`.
+
+Use `include-only = all` for a full build or `include-only = {M06, M07}` for selected chapter bodies. Selectable IDs are M06–M12 and A02–A07. Front matter, A01, A08, and omitted chapter headings still appear, as in the original template; optional sections also obey their switches. Fresh partial builds cannot resolve references to omitted sections without the corresponding auxiliary files. Do a full build before submission. Advanced users can still use the native `\includeonly` command below the setup block when `include-only = all`.
+
 ## Compile locally
 
-From `DLSUdtp_out/_LaTeX/`, run:
+From `DLSUdtp_out/_LaTeX/`, run these commands in a POSIX shell (e.g. Git Bash on Windows):
 
 ```sh
 pdflatex -file-line-error -halt-on-error -interaction=nonstopmode document.tex
-bibtex document
-makeindex document
-pdflatex -file-line-error -halt-on-error -interaction=nonstopmode document.tex
-pdflatex -file-line-error -halt-on-error -interaction=nonstopmode document.tex
+sh format/finish_build.sh
 ```
 
-The existing GitHub Actions workflow still builds `document.tex` in the same directory and uploads `document.pdf`; auxiliary file paths were updated for the numbered files, and the index is generated with makeindex. Supplied example PDFs are retained unchanged; compile to regenerate the manuscript PDF. The extra-guides entry point requires six external PDFs absent from the original archive (see `format/extra_guides.ltx`). The normal manuscript does not require them.
+The existing GitHub Actions workflow still builds `document.tex` in the same directory and uploads `document.pdf`; auxiliary file paths were updated for the numbered files, and BibTeX and makeindex run only when citations or index entries are present. Supplied example PDFs are retained unchanged; compile to regenerate the manuscript PDF. The extra-guides entry point requires six external PDFs absent from the original archive (see `format/extra_guides.ltx`). The normal manuscript does not require them.
 
-The original sample metadata, chapter text, layout, and default switches remain intact. This is a structural refactor, not verification of current university formatting requirements.
+The sample metadata (except the updated department name), chapter text, layout, and default switches are retained. This is a structural refactor, not verification of current university formatting requirements.

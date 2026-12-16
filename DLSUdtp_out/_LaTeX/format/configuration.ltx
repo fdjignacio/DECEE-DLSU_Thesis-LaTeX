@@ -1,0 +1,140 @@
+% Internal configuration bridge; students edit manuscript/00config.tex.
+\ExplSyntaxOn
+\int_new:N \l__thesis_author_int
+\clist_new:N \l__thesis_include_clist
+\prop_new:N \l__thesis_parts_prop
+\tl_new:N \l__thesis_approval_undergrad_tl
+\tl_new:N \l__thesis_approval_grad_tl
+\msg_new:nnn { thesis-config } { unknown-part }
+  { Unknown~include-only~part~'#1'.~Use~M06--M12~or~A02--A07. }
+\msg_new:nnn { thesis-config } { no-authors }
+  { At~least~one~author~is~required. }
+\cs_new_protected:Npn \__thesis_author:nn #1#2
+  {
+    \int_incr:N \l__thesis_author_int
+    \exp_args:Nx \defineAuthor { surname\int_use:N \l__thesis_author_int } {#1}
+    \exp_args:Nx \defineAuthor { firstname\int_use:N \l__thesis_author_int } {#2}
+  }
+\cs_new_protected:Npn \__thesis_authors:n #1
+  {
+    \int_zero:N \l__thesis_author_int
+    \clist_map_inline:nn {#1} { \__thesis_author:nn ##1 }
+    \int_compare:nNnF {\l__thesis_author_int} > {0}
+      { \msg_error:nn {thesis-config}{no-authors} }
+    \cs_set:Npx \numberOfAuthors { \int_use:N \l__thesis_author_int }
+  }
+\prop_put:Nnn \l__thesis_parts_prop {A02} {manuscript/A02answers_to_questions}
+\prop_put:Nnn \l__thesis_parts_prop {A03} {manuscript/A03revisions_to_the_proposal}
+\prop_put:Nnn \l__thesis_parts_prop {A04} {manuscript/A04revisions_to_the_final}
+\prop_put:Nnn \l__thesis_parts_prop {A05} {manuscript/A05usage_examples}
+\prop_put:Nnn \l__thesis_parts_prop {A06} {manuscript/A06publication}
+\prop_put:Nnn \l__thesis_parts_prop {A07} {manuscript/A07vita}
+\prop_put:Nnn \l__thesis_parts_prop {M06} {manuscript/M06introduction}
+\prop_put:Nnn \l__thesis_parts_prop {M07} {manuscript/M07literature_review}
+\prop_put:Nnn \l__thesis_parts_prop {M08} {manuscript/M08theoretical_considerations}
+\prop_put:Nnn \l__thesis_parts_prop {M09} {manuscript/M09design_considerations}
+\prop_put:Nnn \l__thesis_parts_prop {M10} {manuscript/M10methodology}
+\prop_put:Nnn \l__thesis_parts_prop {M11} {manuscript/M11results_and_discussions}
+\prop_put:Nnn \l__thesis_parts_prop {M12} {manuscript/M12conclusions}
+\cs_new_protected:Npn \__thesis_include:n #1
+  {
+    \str_if_eq:nnF {#1}{all}
+      {
+        \clist_clear:N \l__thesis_include_clist
+        \clist_map_inline:nn {#1}
+          {
+            \prop_get:NnNTF \l__thesis_parts_prop {##1} \l_tmpa_tl
+              { \clist_put_right:NV \l__thesis_include_clist \l_tmpa_tl }
+              { \msg_error:nnn {thesis-config}{unknown-part}{##1} }
+          }
+        \exp_args:NV \includeonly \l__thesis_include_clist
+      }
+  }
+\keys_define:nn { thesis/config }
+  {
+    document-type .code:n = { \cs_set:Npn \documentType {#1} },
+    college .code:n = { \cs_set:Npn \college {#1} },
+    department .code:n = { \cs_set:Npn \department {#1} },
+    degree-type .code:n = { \cs_set:Npn \degreeType {#1} },
+    degree .code:n = { \cs_set:Npn \degree {#1} },
+    degree-abbreviation .code:n = { \cs_set:Npn \degreeAbbrv {#1} },
+    group-id .code:n = { \cs_set:Npn \groupID {#1} },
+    title .code:n = { \cs_set:Npn \documentTitle {#1} },
+    keywords .code:n = { \cs_set:Npn \keywords {#1} },
+    defense-date .code:n = { \str_if_eq:nnTF {#1}{today} {\cs_set:Npn \finalDefenseDate {\usdate\today}} {\cs_set:Npn \finalDefenseDate {#1}} },
+    adviser-title .code:n = { \cs_set:Npn \documentAdviserTitle {#1} },
+    adviser .code:n = { \cs_set:Npn \documentAdviser {#1} },
+    chair-title .code:n = { \cs_set:Npn \examinerChairTitle {#1} },
+    chair .code:n = { \cs_set:Npn \examinerChair {#1} },
+    examiner-a-title .code:n = { \cs_set:Npn \examinerATitle {#1} },
+    examiner-a .code:n = { \cs_set:Npn \examinerA {#1} },
+    examiner-b-title .code:n = { \cs_set:Npn \examinerBTitle {#1} },
+    examiner-b .code:n = { \cs_set:Npn \examinerB {#1} },
+    examiner-c-title .code:n = { \cs_set:Npn \examinerCTitle {#1} },
+    examiner-c .code:n = { \cs_set:Npn \examinerC {#1} },
+    examiner-d-title .code:n = { \cs_set:Npn \examinerDTitle {#1} },
+    examiner-d .code:n = { \cs_set:Npn \examinerD {#1} },
+    rasd-title .code:n = { \cs_set:Npn \RASDTitle {#1} },
+    rasd-name .code:n = { \cs_set:Npn \RASDName {#1} },
+    dean-title .code:n = { \cs_set:Npn \deanTitle {#1} },
+    dean .code:n = { \cs_set:Npn \deanName {#1} },
+    bibliography-style .choice:,
+    bibliography-style / apalike .code:n = { \cs_set:Npn \thesisBibliographyStyle {apalike} },
+    bibliography-style / IEEEtr .code:n = { \cs_set:Npn \thesisBibliographyStyle {IEEEtr} },
+    draft .choice:,
+    draft / true .code:n = { \Drafttrue },
+    draft / false .code:n = { \Draftfalse },
+    line-numbers .choice:,
+    line-numbers / true .code:n = { \PutLineNumberstrue },
+    line-numbers / false .code:n = { \PutLineNumbersfalse },
+    figures .choice:,
+    figures / true .code:n = { \Figurestrue },
+    figures / false .code:n = { \Figuresfalse },
+    show-group-id .choice:,
+    show-group-id / true .code:n = { \GroupIDtrue },
+    show-group-id / false .code:n = { \GroupIDfalse },
+    finished .choice:,
+    finished / true .code:n = { \Finishedtrue },
+    finished / false .code:n = { \Finishedfalse },
+    signed-approval-sheet .choice:,
+    signed-approval-sheet / true .code:n = { \ApprovalSheetSignedtrue },
+    signed-approval-sheet / false .code:n = { \ApprovalSheetSignedfalse },
+    graduate .choice:,
+    graduate / true .code:n = { \Gradtrue },
+    graduate / false .code:n = { \Gradfalse },
+    phd .choice:,
+    phd / true .code:n = { \PhDtrue },
+    phd / false .code:n = { \PhDfalse },
+    results-and-discussions .choice:,
+    results-and-discussions / true .code:n = { \ResultDiscusstrue },
+    results-and-discussions / false .code:n = { \ResultDiscussfalse },
+    conclusions .choice:,
+    conclusions / true .code:n = { \Conctrue },
+    conclusions / false .code:n = { \Concfalse },
+    publications .choice:,
+    publications / true .code:n = { \PubListtrue },
+    publications / false .code:n = { \PubListfalse },
+    vita .choice:,
+    vita / true .code:n = { \Vitatrue },
+    vita / false .code:n = { \Vitafalse },
+    index .choice:,
+    index / true .code:n = { \Indextrue },
+    index / false .code:n = { \Indexfalse },
+    authors .code:n = { \__thesis_authors:n {#1} },
+    approval-undergraduate .tl_set:N = \l__thesis_approval_undergrad_tl,
+    approval-graduate .tl_set:N = \l__thesis_approval_grad_tl,
+    hyphenation .code:n = { \hyphenation{#1} },
+    include-only .code:n = { \__thesis_include:n {#1} }
+  }
+\NewDocumentCommand \ThesisSetup {+m}
+  {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_remove_all:Nn \l_tmpa_tl {\par}
+    \exp_args:NnV \keys_set:nn { thesis/config } \l_tmpa_tl
+    \ifGrad
+      \cs_set:Npx \scannedApprovalSheetFileName { \exp_not:V \l__thesis_approval_grad_tl }
+    \else
+      \cs_set:Npx \scannedApprovalSheetFileName { \exp_not:V \l__thesis_approval_undergrad_tl }
+    \fi
+  }
+\ExplSyntaxOff

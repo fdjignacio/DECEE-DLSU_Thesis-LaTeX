@@ -35,10 +35,7 @@ jobs:
             touch manuscript/A07vita.aux
           args: -file-line-error -halt-on-error -interaction=nonstopmode
           post_compile: |
-            bibtex document
-            makeindex document
-            pdflatex -file-line-error -halt-on-error -interaction=nonstopmode document.tex
-            pdflatex -file-line-error -halt-on-error -interaction=nonstopmode document.tex
+            sh format/finish_build.sh
 
       - name: Upload compiled PDF
         uses: actions/upload-artifact@v7

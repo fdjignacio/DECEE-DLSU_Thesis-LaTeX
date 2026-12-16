@@ -20,20 +20,23 @@ jobs:
           root_file: document.tex
           compiler: pdflatex
           pre_compile: |
-            touch theoretical_considerations.aux
-            touch design_considerations.aux
-            touch methodology.aux
-            touch results_and_discussions.aux
-            touch conclusions.aux
-            touch answers_to_questions.aux
-            touch revisions_to_the_proposal.aux
-            touch revisions_to_the_final.aux
-            touch usage_examples.aux
-            touch publication.aux
-            touch vita.aux
+            touch manuscript/M06introduction.aux
+            touch manuscript/M07literature_review.aux
+            touch manuscript/M08theoretical_considerations.aux
+            touch manuscript/M09design_considerations.aux
+            touch manuscript/M10methodology.aux
+            touch manuscript/M11results_and_discussions.aux
+            touch manuscript/M12conclusions.aux
+            touch manuscript/A02answers_to_questions.aux
+            touch manuscript/A03revisions_to_the_proposal.aux
+            touch manuscript/A04revisions_to_the_final.aux
+            touch manuscript/A05usage_examples.aux
+            touch manuscript/A06publication.aux
+            touch manuscript/A07vita.aux
           args: -file-line-error -halt-on-error -interaction=nonstopmode
           post_compile: |
             bibtex document
+            makeindex document
             pdflatex -file-line-error -halt-on-error -interaction=nonstopmode document.tex
             pdflatex -file-line-error -halt-on-error -interaction=nonstopmode document.tex
 

@@ -16,3 +16,6 @@ del *.synctex
 del *.toc
 del *.tmp
 
+
+rem Chapter auxiliary files are now stored alongside the manuscript sources.
+del /q manuscript\*.aux

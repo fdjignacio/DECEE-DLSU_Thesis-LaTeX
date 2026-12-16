@@ -1,151 +1,15 @@
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\input{./format/preamble.ltx} 
+% DLSU DECE thesis manuscript: compile this file, not individual chapters.
+% Student-editable settings and content are in manuscript/.
+% The original formatting engine lives in format/.
+\input{./format/preamble.ltx}
+\input{manuscript/00config.tex}
+\input{./format/postamble.ltx}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% as needed, comment the following lines by prefixing the percent sign (%) at the start of the line
-
-\Drafttrue % comment to disable putting some guides in the draft form of the document
-
-\PutLineNumberstrue % comment to disable line numbers and certain  preparation guides 
-
-\Figurestrue % comment to disable the rendering figures
-
-\GroupIDtrue % comment to disable group ID
-
-\ResultDiscusstrue % comment to disable results and discussions
-
-\Conctrue % comment to disable conclusions
-
-%\Finishedtrue % comment to disable manuscript for final defense or binding/submission
-
-%\ApprovalSheetSignedtrue % comment to disable inclusion of the signed approval sheet
-
-%\Gradtrue % comment to disable graduate school format
-
-%\PhDtrue % comment to disable PhD dissertation format
-
-%\PubListtrue % comment to disable publication list
-
-\Vitatrue % comment to disable author(s) vita
-
-\Indextrue % comment to disable index 
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% document IDs
-
-% specify if dissertation, thesis, project, dissertation proposal, thesis proposal, project proposal 
-%\newcommand{\documentType}{Thesis} 
-\newcommand{\documentType}{Thesis Proposal}
-%\newcommand{\documentType}{Dissertation Proposal}
-%\newcommand{\documentType}{Dissertation}
-\newcommand{\college}{Gokongwei College of Engineering}
-\newcommand{\department}{Department of Electronics and Computer Engineering} 
-\newcommand{\degreeType}{Bachelor of Science}
-%\newcommand{\degreeType}{Bachelor and Master of Science}  
-%\newcommand{\degreeType}{Master of Engineering Program} 
-%\newcommand{\degreeType}{Master of Science} 
-%\newcommand{\degreeType}{Doctor of Philosophy} 
-\newcommand{\degree}{Electronics and Communications Engineering}
-\newcommand{\degreeAbbrv}{BS-ECE}
-%\newcommand{\degreeAbbrv}{BS-MS-ECE}
-%\newcommand{\degreeAbbrv}{MEP-ECE}
-%\newcommand{\degreeAbbrv}{MS-ECE}
-%\newcommand{\degreeAbbrv}{PhD-ECE}
-
-\newcommand{\documentAdviserTitle}{Dr.} 
-\newcommand{\documentAdviser}{Francisco D. Baltasar}
-
-\newcommand{\examinerChairTitle}{Dr.} 
-\newcommand{\examinerChair}{Amado Z. Hernandez}
-
-% Sort in alphabetically ascending manner the surnames of the examiners
-\newcommand{\examinerATitle}{Dr.} 
-\newcommand{\examinerA}{Jose Y. Alonzo}
-
-\newcommand{\examinerBTitle}{Dr.} 
-\newcommand{\examinerB}{Mariana X. Mercado}
-
-% Note that \examinerC and \examinerD only applies for PhD dissertations
-\newcommand{\examinerCTitle}{Dr.} 
-\newcommand{\examinerC}{Rafael W. Sison}
-
-\newcommand{\examinerDTitle}{Dr.} 
-\newcommand{\examinerD}{Apolinario V. Valenzuela}
-
-% College signatories for graduate theses/dissertations
-\newcommand{\RASDTitle}{Dr.} 
-\newcommand{\RASDName}{Isabella S. Garcia}
-
-\newcommand{\deanTitle}{Dr.} 
-\newcommand{\deanName}{Diego U. Lopez}
-
-\newcommand{\groupID}{ESG-04} % group ID is for undergraduates as of this formatting
-
-\newcommand{\numberOfAuthors}{5} % adapt the number of names below accordingly and sort the sunames in alphabetically ascending manner, like in the following example
-
-\defineAuthor{surname1}{dela Cruz}
-\defineAuthor{firstname1}{Juan Z.}
-
-\defineAuthor{surname2}{Franco}
-\defineAuthor{firstname2}{Nat Y.}
-
-\defineAuthor{surname3}{Garcia}
-\defineAuthor{firstname3}{Sebastian X.}
-
-\defineAuthor{surname4}{Martinez}
-\defineAuthor{firstname4}{Isabella W.}
-
-\defineAuthor{surname5}{Rianzares}
-\defineAuthor{firstname5}{Max V.}
-
-\newcommand{\documentTitle}{Electrical, Electromagnetic, and Optical Characterization of the InP/InGaAs~Alloy~System} % put tilde (~) between words to indicate non-breaking adjacent words
-
-\newcommand{\keywords}{alloy system, characterization, InP, InGaAs (see IEEE Taxonomy and Thesaurus)}
-
-\newcommand{\finalDefenseDate}{\usdate\today} % replace ''\usdate\today'' by your final defense date; you may need to use non-breaking space with the use of tildes (~); if so, do not remove the tildes in order to not break the date
-
-\ifGrad
-\newcommand{\scannedApprovalSheetFileName}{./figure/Signed_Thesis_Approval_Sheet_Graduate.pdf} % filename of the signed approval sheet (for graduate)
-\else	
-\newcommand{\scannedApprovalSheetFileName}{./figure/Signed_Thesis_Approval_Sheet_Undergraduate.pdf} % filename of the signed approval sheet (for undergraduate)
-\fi
-
-\hyphenation{op-tical net-works semi-conduc-tor evi-dent re-la-tive re-si-den-tial po-la-ri-za-tion so-lu-tion so-lu-tions} % for correcting bad hyphenation
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\input{./format/postamble.ltx} 
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% for placing user-defined-ambles
-
+% Additional typesetting helpers from the original template.
 \DeclareMathAlphabet{\mathitbf}{OML}{cmm}{b}{it} % for math italic bold, but can also use \mathbfit
 \newcommand{\redtx}[1]{\textcolor[rgb]{0.65,0.16,0}{#1}} % for formatting text to have a red color
 \newcommand{\graytx}[1]{\textcolor[rgb]{0.75,0.75,0.75}{#1}} % for formatting text to have a gray color
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% \includeonly{} is for specifying which files to include; if you only want to work on one or few chapters, you can only include those chapters, which will speed up the document build; advantage: fast if you have a large number of images in your results chapter, which you do not need when you are working on other chapters; you can still reference all the figures in the omitted chapter, as long as you have previously LaTeX-built the entire document
-
-% Note that the file names below must correspond to those names inside \include{} in the \begin{document} ... \end{doument} enviroment, otherwise the chapter will not be included
-
-%  the excludeonly package provides the logically opposite command: \excludeonly{<file list>}
-
-\includeonly{% just comment those portions that you do not want to be included in the parsing
-	introduction,
-	literature_review,
-	theoretical_considerations,
-	design_considerations,
-	methodology,
-	results_and_discussions,
-	conclusions,
-	answers_to_questions,
-	revisions_to_the_proposal,
-	revisions_to_the_final,
-	usage_examples,
-	publication,
-	vita,
-}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{document}
 	\pagenumbering{roman} % roman page numbering starts here
 	
@@ -210,7 +74,7 @@
 	%\begin{SingleSpace}	
 	%	\Mprintcontents  % for creating an actual mini TOC for this chapter
 	%\end{SingleSpace}
-	\include{introduction}
+	\include{manuscript/M06introduction}
 	%\stopcontents[chapters]
 	\cleardoublepage
 	
@@ -221,7 +85,7 @@
 	%\begin{SingleSpace}	
 	%	\Mprintcontents 
 	%\end{SingleSpace}
-	\include{literature_review}
+	\include{manuscript/M07literature_review}
 	%\stopcontents[chapters]
 	\cleardoublepage
 	
@@ -233,7 +97,7 @@
 	%\begin{SingleSpace}	
 	%	\Mprintcontents 
 	%\end{SingleSpace}
-	\include{theoretical_considerations}
+	\include{manuscript/M08theoretical_considerations}
 	%\stopcontents[chapters]
 	\cleardoublepage
 	
@@ -244,7 +108,7 @@
 	%\begin{SingleSpace}	
 	%	\Mprintcontents 
 	%\end{SingleSpace}
-	\include{design_considerations}
+	\include{manuscript/M09design_considerations}
 	%\stopcontents[chapters]
 	\cleardoublepage
 	
@@ -255,7 +119,7 @@
 	%\begin{SingleSpace}	
 	%	\Mprintcontents 
 	%\end{SingleSpace}
-	\include{methodology}
+	\include{manuscript/M10methodology}
 	%\stopcontents[chapters]
 	\cleardoublepage
 	
@@ -267,7 +131,7 @@
 	%	\begin{SingleSpace}	
 	%		\Mprintcontents 
 	%	\end{SingleSpace}
-		\include{results_and_discussions}
+		\include{manuscript/M11results_and_discussions}
 	%	\stopcontents[chapters]
 	\cleardoublepage
 	\fi
@@ -280,7 +144,7 @@
 	%	\begin{SingleSpace}	
 	%		\Mprintcontents 
 	%	\end{SingleSpace}
-		\include{conclusions}
+		\include{manuscript/M12conclusions}
 	%	\stopcontents[chapters]
 	\cleardoublepage
 	\fi
@@ -288,9 +152,9 @@
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	\renewcommand{\UrlFont}{\normalfont}
 	%\bibliographystyle{IEEEtr} % for IEEE referencing format
-	\bibliographystyle{apalike} % for APA referencing format
+	\bibliographystyle{\thesisBibliographyStyle} % selected in manuscript/00config.tex
 	\begin{SingleSpace}
-		{\small \bibliography{references}}
+		{\small \bibliography{manuscript/M13references}}
 		\vfill
 		\LaTeX-comment this and the following texts after you have implemented them. See the following references for helpful guides for the bibliography and script editing in general.  Note that the links might be unavailable, but the names can be searched in the Web.
 		
@@ -320,18 +184,14 @@
 	
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	\chapter{Student Research Ethics Clearance}
-	\includepdf[pages={1},%
-	offset=3.5mm -10mm,%
-	scale=0.75,%
-	pagecommand={},]
-	{./figure/STUDENT_RESEARCH_ETHICS_CLEARANCE.pdf}
+	\input{manuscript/A01ethics_clearance.tex}
 	\cleardoublepage
 	
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	\chapter{Answers to Questions to this \documentType}
 	%\startcontents[chapters]
 	%\Mprintcontents 
-	\include{answers_to_questions}
+	\include{manuscript/A02answers_to_questions}
 	%\stopcontents[chapters]
 	\cleardoublepage
 	
@@ -340,7 +200,7 @@
 	\label{ch:revisions_to_the_proposal}
 	%\startcontents[chapters]
 	%\Mprintcontents  
-	\include{revisions_to_the_proposal}
+	\include{manuscript/A03revisions_to_the_proposal}
 	%\stopcontents[chapters]
 	\cleardoublepage
 	
@@ -349,7 +209,7 @@
 	\label{ch:revisions_to_the_final}
 	%\startcontents[chapters]
 	%\Mprintcontents  
-	\include{revisions_to_the_final}
+	\include{manuscript/A04revisions_to_the_final}
 	%\stopcontents[chapters]
 	\cleardoublepage
 	
@@ -358,19 +218,23 @@
 	\label{ch:usage_examples}
 	%\startcontents[chapters]
 	%\Mprintcontents  
-	\include{usage_examples}
+	\include{manuscript/A05usage_examples}
 	%\stopcontents[chapters]
 	\cleardoublepage
 	
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	\ifdefined\IncludeExtraGuides
+		\input{./format/extra_guides.ltx}
+	\fi
+
 	\ifPubList
-	\include{publication}
+	\include{manuscript/A06publication}
 	\fi
 	\cleardoublepage
 	
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	\ifVita
-	\include{vita}
+	\include{manuscript/A07vita}
 	\fi
 	\cleardoublepage
 	
@@ -383,14 +247,7 @@
 	\chapter{Article Paper(s)} 
 	\label{ch:article_paper}
 	\cleardoublepage
-	{
-	\ClearWallPaper
-	\includepdf[pages=-,%
-	scale=1.0,%
-	frame,%
-	]
-	{article_forum_paper.pdf}
-	}
+	\input{manuscript/A08article_papers.tex}
 	\cleardoublepage
 
 \end{document}

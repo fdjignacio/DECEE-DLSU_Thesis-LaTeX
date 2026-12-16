@@ -1,10 +1,10 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex 2026.3.24)  15 SEP 2026 15:22
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex 2026.3.24)  16 DEC 2026 17:42
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
  %&-line parsing enabled.
-**c:/Users/fdjig/OneDrive/Documents/LBYEC2A/DECEE-DLSU_Thesis-LaTeX/DLSUdtp_out/_LaTeX/article_forum_paper.tex
-(c:/Users/fdjig/OneDrive/Documents/LBYEC2A/DECEE-DLSU_Thesis-LaTeX/DLSUdtp_out/_LaTeX/article_forum_paper.tex
+**"c:/Users/fdjig/OneDrive/Downloads/Fred's Personal Projects/New folder/DECEE-DLSU_Thesis-LaTeX/DLSUdtp_out/_LaTeX/article_forum_paper.tex"
+(c:/Users/fdjig/OneDrive/Downloads/Fred's Personal Projects/New folder/DECEE-DLSU_Thesis-LaTeX/DLSUdtp_out/_LaTeX/article_forum_paper.tex
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
 (C:\Users\fdjig\AppData\Local\Programs\MiKTeX\tex/latex/ieeetran\IEEEtran.cls
@@ -508,12 +508,12 @@ Package rerunfilecheck Info: File `article_forum_paper.out' has not changed.
  ) 
 Here is how much of TeX's memory you used:
  12094 strings out of 467867
- 197851 string characters out of 5418334
+ 198137 string characters out of 5418334
  628889 words of memory out of 5000000
  40791 multiletter control sequences out of 15000+600000
  671481 words of font info for 114 fonts, out of 8000000 for 9000
  1144 hyphenation exceptions out of 8191
- 75i,10n,79p,440b,447s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,10n,79p,470b,447s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/fdjig/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/fdjig/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmb8a.pfb><C:/Users/fdjig/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmbi8a.pfb><C:/Users/fdjig/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/Users/fdjig/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
 Output written on article_forum_paper.pdf (2 pages, 78440 bytes).
 PDF statistics:

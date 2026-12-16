@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex article_forum_paper"] 1789456964.5488 "article_forum_paper.aux" "article_forum_paper.bbl" "article_forum_paper" 1789456968.3635 0
-  "./references.bib" 1789456946 87898 d79a0bb75893408967fcc882f7bec524 ""
+["bibtex article_forum_paper"] 1797414165.80122 "article_forum_paper.aux" "article_forum_paper.bbl" "article_forum_paper" 1797414170.73412 0
+  "./manuscript/M13references.bib" 1797414058 85738 d79a0bb75893408967fcc882f7bec524 ""
   "C:/Users/fdjig/AppData/Local/Programs/MiKTeX/bibtex/bst/ieeetran/IEEEtran.bst" 1440622569 57748 7c8250ecf02814ce6ddc0cdbb63df1dd ""
-  "article_forum_paper.aux" 1789456967 2351 ea77ac644d42f8c8caabf48db7dae752 "pdflatex"
+  "article_forum_paper.aux" 1797414168 2365 19082bc3f61fd95461e7781b524c49ea "pdflatex"
   (generated)
   "article_forum_paper.bbl"
   "article_forum_paper.blg"
   (rewritten before read)
-["pdflatex"] 1789456965.46617 "c:/Users/fdjig/OneDrive/Documents/LBYEC2A/DECEE-DLSU_Thesis-LaTeX/DLSUdtp_out/_LaTeX/article_forum_paper.tex" "article_forum_paper.pdf" "article_forum_paper" 1789456968.36796 0
+["pdflatex"] 1797414166.57585 "c:/Users/fdjig/OneDrive/Downloads/Fred's Personal Projects/New folder/DECEE-DLSU_Thesis-LaTeX/DLSUdtp_out/_LaTeX/article_forum_paper.tex" "article_forum_paper.pdf" "article_forum_paper" 1797414170.73651 0
   "C:/Users/fdjig/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1789454785 82507 a9eef8696c92627b87e9975edea03b2a ""
   "C:/Users/fdjig/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1774360759 13333849 fb07592f155ec7455c0f0258176b0ab8 ""
   "C:/Users/fdjig/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc" 1458473887 4993 80dc9bab7f31fb78a000ccfed0e27cab ""
@@ -101,12 +101,12 @@
   "C:/Users/fdjig/AppData/Local/Programs/MiKTeX/tex/latex/tools/xspace.sty" 1761901070 4545 d7bb86d489a8ad5263e4c34304c03aee ""
   "C:/Users/fdjig/AppData/Local/Programs/MiKTeX/tex/latex/trimspaces/trimspaces.sty" 1253169183 1380 971a51b00a14503ddf754cab24c3f209 ""
   "C:/Users/fdjig/AppData/Local/Programs/MiKTeX/tex/latex/url/url.sty" 1388490452 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
-  "article_forum_paper.aux" 1789456967 2351 ea77ac644d42f8c8caabf48db7dae752 "pdflatex"
-  "article_forum_paper.bbl" 1789456965 1107 793161c20aca114393e1b232f4a9f517 "bibtex article_forum_paper"
-  "article_forum_paper.out" 1789456967 1150 d4b77a9652808892cd18c094ea0b76bf "pdflatex"
-  "article_forum_paper.tex" 1789454769 39767 5665c40edfbc15728948a0c3a5b8448d ""
-  "c:/Users/fdjig/OneDrive/Documents/LBYEC2A/DECEE-DLSU_Thesis-LaTeX/DLSUdtp_out/_LaTeX/article_forum_paper.tex" 1789454769 39767 5665c40edfbc15728948a0c3a5b8448d ""
-  "figure/example_gray_box.pdf" 1789454858 980 b5696807f2035fbb9dbe533abb0bfaba ""
+  "article_forum_paper.aux" 1797414168 2365 19082bc3f61fd95461e7781b524c49ea "pdflatex"
+  "article_forum_paper.bbl" 1797414166 1107 793161c20aca114393e1b232f4a9f517 "bibtex article_forum_paper"
+  "article_forum_paper.out" 1797414168 1150 d4b77a9652808892cd18c094ea0b76bf "pdflatex"
+  "article_forum_paper.tex" 1797414054 38822 2de3a24a54aaae4f9fb71c0070f77ba7 ""
+  "c:/Users/fdjig/OneDrive/Downloads/Fred's Personal Projects/New folder/DECEE-DLSU_Thesis-LaTeX/DLSUdtp_out/_LaTeX/article_forum_paper.tex" 1797414054 38822 2de3a24a54aaae4f9fb71c0070f77ba7 ""
+  "figure/example_gray_box.pdf" 1797414056 980 b5696807f2035fbb9dbe533abb0bfaba ""
   (generated)
   "article_forum_paper.aux"
   "article_forum_paper.log"

@@ -8,13 +8,13 @@
 
 \ThesisSetup{
   % 01. THESIS AND DEGREE INFORMATION
-  document-type = {Thesis},
+  document-type = {Thesis Proposal},
   college = Gokongwei College of Engineering,
   department = {Department of Electronics, Computer, and Electrical Engineering},
   degree-type = {Bachelor and Master of Science},
-  degree = {Computer Engineering},
-  degree-abbreviation = {BS-MS-CpE},
-  group-id = ESG-04,
+  degree = {Electronics Engineering},
+  degree-abbreviation = {BS-MS-ECE},
+  group-id = {CHICO-1-2627-1},
   title = {Electrical, Electromagnetic, and Optical Characterization of the InP/InGaAs~Alloy~System},
   keywords = {alloy system, characterization, InP, InGaAs (see IEEE Taxonomy and Thesaurus)},
   defense-date = today,
@@ -55,8 +55,8 @@
   phd = false,
 
   % 05. OPTIONAL SECTIONS (true / false)
-  results-and-discussions = true,
-  conclusions = true,
+  results-and-discussions = {false},
+  conclusions = {false},
   publications = false,
   vita = true,
   index = true,
@@ -73,7 +73,19 @@
   % Only M06-M12 and A02-A07 are selectable (the original include list).
   % Front matter, A01, A08 and omitted chapter headings still appear.
   % Fresh partial builds may have unresolved references to omitted content.
-  include-only = all
+  include-only = {M06, M07, A10_asdf}
+,
+  appendices = {
+    {A01ethics_clearance}{Student Research Ethics Clearance},
+    {A02answers_to_questions}{Answers to Questions},
+    {A03revisions_to_the_proposal}{Revisions to the Proposal},
+    {A04revisions_to_the_final}{Revisions to the Final},
+    {A05usage_examples}{Usage Examples},
+    {A06publication}{Publication List and Award},
+    {A07vita}{Vita},
+    {A08article_papers}{Article Paper(s)},
+    {A10_asdf}{ASDF}
+  }
 }
 
 % Optional advanced LaTeX settings may be placed below this line.

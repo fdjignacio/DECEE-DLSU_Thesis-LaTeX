@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DLSU DECEE Thesis Configuration V4 editor. Python 3.9+, standard library only."""
+"""DLSU DECEE Thesis Configuration V5 editor. Python 3.9+, standard library only."""
 from pathlib import Path
 import re
 import os
@@ -20,7 +20,8 @@ OTHER = [('approval-undergraduate','Undergraduate approval PDF'),('approval-grad
 PARTS = [('M06','Introduction'),('M07','Literature review'),('M08','Theoretical considerations'),('M09','Design considerations'),('M10','Methodology'),('M11','Results and discussions'),('M12','Conclusions')]
 DEFAULT_APPENDICES=[('A01ethics_clearance','Student Research Ethics Clearance'),('A02answers_to_questions','Answers to Questions'),('A03revisions_to_the_proposal','Revisions to the Proposal'),('A04revisions_to_the_final','Revisions to the Final'),('A05usage_examples','Usage Examples'),('A06publication','Publication List and Award'),('A07vita','Vita'),('A08article_papers','Article Paper(s)')]
 APPENDIX_DEFAULT = ', '.join('{'+a+'}{'+b+'}' for a,b in DEFAULT_APPENDICES)
-DOC_TYPES=['Thesis Proposal','Thesis','Dissertation Proposal','Dissertation']
+def document_type(degree_type, proposal):
+    return ('Dissertation' if degree_type == PHD else 'Thesis') + (' Proposal' if proposal else '')
 
 def title_key(k): return 'rasd-title' if k == 'rasd-name' else k + '-title'
 KEYS = {k for k,_ in META+BOOLS+OTHER} | {k for k,_ in PEOPLE} | {title_key(k) for k,_ in PEOPLE} | {'authors','bibliography-style','include-only'}
@@ -195,7 +196,10 @@ class Editor:
     def build(self,authors,parts):
         f=self.scroll_area(self.tab('Thesis details')); f.columnconfigure(1,weight=1)
         self.values_for_ui=dict(self.values)
-        self.doc_combo=self.combo(f,0,'document-type','Document type',DOC_TYPES,True)
+        self.vars['document-type']=tk.StringVar(value=self.values['document-type'])
+        self.proposal=tk.BooleanVar(value=self.values['document-type'].strip().lower().endswith('proposal'))
+        ttk.Checkbutton(f,text='Proposal',variable=self.proposal).grid(row=0,column=0,sticky='w',pady=4)
+        ttk.Label(f,textvariable=self.vars['document-type']).grid(row=0,column=1,sticky='w',pady=4)
         self.college_combo=self.combo(f,1,'college','College / school',list(DEPARTMENTS))
         self.dept_combo=self.combo(f,2,'department','Department',[])
         self.type_combo=self.combo(f,3,'degree-type','Degree type',DEGREE_TYPES,True)
@@ -234,8 +238,9 @@ class Editor:
                 ent.grid(row=i,column=c,sticky='ew',padx=(0,8),pady=6); widgets.append(ent)
             self.signatory_rows[k]=widgets
         self.vars['signed-approval-sheet'].trace_add('write',lambda *_:self.update_signatories()); self.vars['finished'].trace_add('write',lambda *_:self.update_signatories())
-        for w,fn in [(self.college_combo,self.college_changed),(self.type_combo,self.degree_changed),(self.degree_combo,self.degree_changed),(self.doc_combo,self.document_changed)]: w.bind('<<ComboboxSelected>>',fn)
+        for w,fn in [(self.college_combo,self.college_changed),(self.type_combo,self.degree_changed),(self.degree_combo,self.degree_changed)]: w.bind('<<ComboboxSelected>>',fn)
         self.vars['college'].trace_add('write',lambda *_:self.refresh_catalog())
+        self.proposal.trace_add('write',lambda *_:self.document_changed())
         self.vars['degree-type'].trace_add('write',lambda *_:self.degree_changed())
         self.vars['degree'].trace_add('write',lambda *_:self.degree_changed())
         if self.vars['degree'].get()=='Electronics and Communications Engineering' and self.vars['degree-type'].get() in (BS,LADDER): self.vars['degree'].set('Electronics Engineering')
@@ -279,9 +284,7 @@ class Editor:
         doctoral=kind==PHD
         if kind!=LADDER: self.vars['graduate'].set(kind in (MEP,MS,PHD))
         self.vars['phd'].set(doctoral)
-        typ=self.vars['document-type'].get()
-        if doctoral and typ.startswith('Thesis'): self.vars['document-type'].set(typ.replace('Thesis','Dissertation'))
-        elif not doctoral and typ.startswith('Dissertation'): self.vars['document-type'].set(typ.replace('Dissertation','Thesis'))
+        self.document_changed()
         self.update_level_visibility()
     def update_level_visibility(self):
         ladder=self.vars['degree-type'].get()==LADDER
@@ -292,8 +295,8 @@ class Editor:
         for k,widgets in self.approval_rows.items():
             for w in widgets: w.grid() if k==active else w.grid_remove()
     def document_changed(self,event=None):
-        # Degree level controls format; prevent an incompatible document type.
-        self.degree_changed()
+        # Derive the existing configuration key; no LaTeX changes needed.
+        self.vars['document-type'].set(document_type(self.vars['degree-type'].get(), self.proposal.get()))
     def update_signatories(self):
         if not hasattr(self,'signatory_rows'): return
         for k,widgets in self.signatory_rows.items():
@@ -377,6 +380,7 @@ class Editor:
         except ValueError: messagebox.showerror('Choose repository file','Copy the PDF into the _LaTeX folder first so GitHub can access it.',parent=self.root); return
         self.vars[key].set('./'+relative.as_posix())
     def collect(self,check=True):
+        self.document_changed()
         updates={}; boolkeys={k for k,_ in BOOLS}; prose={k for k,_ in META+PEOPLE}|{title_key(k) for k,_ in PEOPLE}
         for k,v in self.vars.items():
             s=('true' if v.get() else 'false') if k in boolkeys else v.get().strip()

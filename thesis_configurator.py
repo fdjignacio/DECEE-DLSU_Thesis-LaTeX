@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DLSU DECEE Thesis Configuration V5 editor. Python 3.9+, standard library only."""
+"""DLSU DECEE Thesis Configuration V10 editor. Python 3.9+, standard library only."""
 from pathlib import Path
 import re
 import os
@@ -8,16 +8,22 @@ import tkinter as tk
 import calendar
 from datetime import date, datetime
 from tkinter import simpledialog
-from dlsu_academic_catalog import DEPARTMENTS, DEGREES, DEGREE_TYPES, DECEE, GCOE, LADDER, MEP, BS, MS, PHD
+from dlsu_academic_catalog import DEGREE_TYPES, PROGRAMS, infer_program, DECEE, GCOE, LADDER, MEP, BS, MS, PHD
 from tkinter import ttk, messagebox, filedialog
 
 ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / 'DLSUdtp_out' / '_LaTeX' / 'manuscript' / '00config.tex'
 META = [('document-type','Document type'),('college','College'),('department','Department'),('degree-type','Degree type'),('degree','Degree'),('degree-abbreviation','Degree abbreviation'),('group-id','Group ID'),('title','Thesis title'),('keywords','Keywords'),('defense-date','Defense date (or today)')]
 PEOPLE = [('adviser','Adviser'),('chair','Panel chair'),('examiner-a','Examiner A'),('examiner-b','Examiner B'),('examiner-c','Examiner C (PhD)'),('examiner-d','Examiner D (PhD)'),('rasd-name','Department Chair (graduate approval)'),('dean','Dean')]
-BOOLS = [('draft','Show writing guides'),('line-numbers','Show line numbers'),('figures','Render figures'),('show-group-id','Show group ID'),('finished','Final manuscript mode'),('signed-approval-sheet','Include signed approval sheet'),('graduate','Graduate manuscript'),('phd','PhD dissertation'),('results-and-discussions','Results and discussions'),('conclusions','Conclusions'),('publications','Publication list'),('vita','Author biographies'),('index','Index')]
+BOOLS = [('draft','Show writing guides'),('line-numbers','Show line numbers'),('figures','Show figures'),('show-group-id','Show group ID'),('finished','Finished Document'),('signed-approval-sheet','Include signed approval sheet'),('graduate','Graduate manuscript'),('phd','PhD dissertation'),('results-and-discussions','Results and discussions'),('conclusions','Conclusions'),('publications','Publication list'),('vita','Author biographies'),('index','Index')]
 OTHER = [('approval-undergraduate','Undergraduate approval PDF'),('approval-graduate','Graduate approval PDF'),('hyphenation','Custom hyphenation')]
 PARTS = [('M06','Introduction'),('M07','Literature review'),('M08','Theoretical considerations'),('M09','Design considerations'),('M10','Methodology'),('M11','Results and discussions'),('M12','Conclusions')]
+STAGES = {'PRO1': tuple(k for k,_ in PARTS[:2]), 'PRO2': tuple(k for k,_ in PARTS[:5]), 'PRO3': tuple(k for k,_ in PARTS)}
+def infer_stage(include_only):
+    if include_only == 'all': return 'PRO3'
+    main = {p.strip() for p in include_only.split(',') if p.strip().startswith('M')}
+    return next((stage for stage, ids in STAGES.items() if main == set(ids)), '')
+
 DEFAULT_APPENDICES=[('A01ethics_clearance','Student Research Ethics Clearance'),('A02answers_to_questions','Answers to Questions'),('A03revisions_to_the_proposal','Revisions to the Proposal'),('A04revisions_to_the_final','Revisions to the Final'),('A05usage_examples','Usage Examples'),('A06publication','Publication List and Award'),('A07vita','Vita'),('A08article_papers','Article Paper(s)')]
 APPENDIX_DEFAULT = ', '.join('{'+a+'}{'+b+'}' for a,b in DEFAULT_APPENDICES)
 def document_type(degree_type, proposal):
@@ -151,8 +157,8 @@ class Editor:
         self.tabs=ttk.Notebook(root); self.tabs.pack(fill='both',expand=True,padx=18,pady=(0,8))
         bottom=ttk.Frame(root,padding=(18,8)); bottom.pack(fill='x')
         self.plain=tk.BooleanVar(value=False)
-        ttk.Checkbutton(bottom,text='Escape edited prose as literal text (not LaTeX)',variable=self.plain).pack(anchor='w')
-        ttk.Label(bottom,text='Off: existing LaTeX notation is preserved; use \\&, \\%, etc. as needed.').pack(anchor='w',pady=(0,6))
+        ttk.Checkbutton(bottom,text='Treat edited titles and names as plain text (escape LaTeX symbols)',variable=self.plain).pack(anchor='w')
+        ttk.Label(bottom,text='On: type & or % normally. Off: LaTeX commands and escapes are allowed. Chapter files are unaffected.').pack(anchor='w',pady=(0,6))
         self.status=tk.StringVar(value=''); ttk.Label(bottom,textvariable=self.status,wraplength=580).pack(side='left',fill='x',expand=True)
         self.save_btn=ttk.Button(bottom,text='Save configuration',command=self.save); self.save_btn.pack(side='right',padx=(8,0))
         ttk.Button(bottom,text='Reload',command=self.reload).pack(side='right',padx=(8,0))
@@ -179,7 +185,7 @@ class Editor:
         if set(parts)-({p for p,_ in PARTS}|{a[:3] for a,b in appendices}|{a for a,b in appendices}): raise ValueError('Unknown partial-build section.')
         self.appendices=appendices; self.appendix_baseline=list(appendices)
         self.path=path; self.original=raw; self.text=text; self.values=values; self.author_baseline=authors
-        self.vars={}; self.author_rows=[]; self.author_origins={}; self.part_vars={}; self.appendix_widgets=[]; self.signatory_rows={}; self.approval_rows={}
+        self.vars={}; self.author_rows=[]; self.author_origins={}; self.part_vars={}; self.appendix_widgets=[]; self.signatory_rows={}; self.approval_rows={}; self.stage=None; self.last_stage=None
         for tab in self.tabs.tabs(): self.tabs.nametowidget(tab).destroy()
         self.path_label.config(text=str(path)); self.build(authors,parts)
         self.save_btn.state(['!disabled']); self.status.set('Loaded. No changes saved yet.')
@@ -197,32 +203,45 @@ class Editor:
         f=self.scroll_area(self.tab('Thesis details')); f.columnconfigure(1,weight=1)
         self.values_for_ui=dict(self.values)
         self.vars['document-type']=tk.StringVar(value=self.values['document-type'])
-        self.proposal=tk.BooleanVar(value=self.values['document-type'].strip().lower().endswith('proposal'))
-        ttk.Checkbutton(f,text='Proposal',variable=self.proposal).grid(row=0,column=0,sticky='w',pady=4)
-        ttk.Label(f,textvariable=self.vars['document-type']).grid(row=0,column=1,sticky='w',pady=4)
-        self.college_combo=self.combo(f,1,'college','College / school',list(DEPARTMENTS))
-        self.dept_combo=self.combo(f,2,'department','Department',[])
-        self.type_combo=self.combo(f,3,'degree-type','Degree type',DEGREE_TYPES,True)
+        self.vars['finished']=tk.BooleanVar(value=self.values['finished']=='true')
+        status_controls=ttk.Frame(f); status_controls.grid(row=0,column=0,columnspan=2,sticky='w',pady=4)
+        ttk.Label(status_controls,text='Document type (automatic): ').pack(side='left')
+        ttk.Label(status_controls,textvariable=self.vars['document-type']).pack(side='left')
+        # These institutional fields are fixed for the DECEE template.
+        for row,key,label,value in [(1,'college','College',GCOE),(2,'department','Department',DECEE)]:
+            self.vars[key]=tk.StringVar(value=value)
+            ttk.Label(f,text=label).grid(row=row,column=0,sticky='w',padx=(0,10),pady=4)
+            ttk.Label(f,textvariable=self.vars[key],wraplength=650).grid(row=row,column=1,sticky='w',pady=4)
+        self.program = tk.StringVar(value=infer_program(self.values['degree'], self.values['degree-abbreviation']))
+        ttk.Label(f,text='Engineering program').grid(row=3,column=0,sticky='w',padx=(0,10),pady=4)
+        self.program_combo=ttk.Combobox(f,textvariable=self.program,values=list(PROGRAMS),state='readonly',width=60)
+        self.program_combo.grid(row=3,column=1,sticky='ew',pady=4)
+        self.type_combo=self.combo(f,4,'degree-type','Degree type',list(PROGRAMS[self.program.get()]),True)
         if self.vars['degree-type'].get()=='Master of Engineering': self.vars['degree-type'].set(MEP)
-        self.degree_combo=self.combo(f,4,'degree','Degree',[])
-        self.abbr_entry=self.entry(f,5,'degree-abbreviation','Degree abbreviation')
-        for i,(k,l) in enumerate([('group-id','Group ID'),('title','Thesis title'),('keywords','Keywords')],6): self.entry(f,i,k,l)
-        self.date_entry=self.entry(f,9,'defense-date','Defense date')
-        controls=ttk.Frame(f); controls.grid(row=10,column=1,sticky='w')
+        self.degree_entry=self.entry(f,5,'degree','Degree')
+        self.degree_entry.configure(state='readonly')
+        self.abbr_entry=self.entry(f,6,'degree-abbreviation','Degree abbreviation')
+        self.abbr_entry.configure(state='readonly')
+        for i,(k,l) in enumerate([('group-id','Group ID'),('title','Thesis title'),('keywords','Keywords')],7): self.entry(f,i,k,l)
+        self.date_entry=self.entry(f,10,'defense-date','Defense date')
+        controls=ttk.Frame(f); controls.grid(row=11,column=1,sticky='w')
         self.today=tk.BooleanVar(value=self.values['defense-date']=='today')
         ttk.Checkbutton(controls,text='Today (at compilation)',variable=self.today,command=self.toggle_date).pack(side='left')
         self.calendar_button=ttk.Button(controls,text='Choose date…',command=self.calendar_popup); self.calendar_button.pack(side='left',padx=8)
         self.toggle_date(initial=True)
-        self.entry(f,11,'hyphenation','Custom hyphenation')
-        ttk.Label(f,text='Document options',font=('TkDefaultFont',12,'bold')).grid(row=12,column=0,columnspan=2,sticky='w',pady=(14,5))
-        flags=ttk.Frame(f); flags.grid(row=13,column=0,columnspan=2,sticky='w')
-        for i,(k,l) in enumerate(BOOLS):
+        self.entry(f,12,'hyphenation','Custom hyphenation')
+        ttk.Label(f,text='Document options',font=('TkDefaultFont',12,'bold')).grid(row=13,column=0,columnspan=2,sticky='w',pady=(14,5))
+        flags=ttk.Frame(f); flags.grid(row=14,column=0,columnspan=2,sticky='w')
+        i=0
+        for k,l in BOOLS:
+            if k=='finished': continue  # Initialized above; displayed in Build & Files.
             v=tk.BooleanVar(value=self.values[k]=='true'); self.vars[k]=v
-            if k in ('graduate','phd'): continue
+            if k in ('graduate','phd','results-and-discussions','conclusions','signed-approval-sheet'): continue
             ttk.Checkbutton(flags,text=l,variable=v).grid(row=i//2,column=i%2,sticky='w',padx=(0,25),pady=3)
-        ttk.Label(f,text='Graduate / PhD mode follows the selected degree type. Known degrees fill the abbreviation automatically; custom degrees may be typed.',wraplength=650).grid(row=14,column=0,columnspan=2,sticky='w',pady=8)
+            i+=1
+        ttk.Label(f,text='Available degree types follow the engineering program. Degree title, abbreviation, and graduate / PhD mode are automatic.',wraplength=650).grid(row=15,column=0,columnspan=2,sticky='w',pady=8)
         self.ladder_format=ttk.Checkbutton(f,text='Ladderized program: use graduate manuscript and approval format',variable=self.vars['graduate'],command=self.update_level_visibility)
-        self.ladder_format.grid(row=15,column=0,columnspan=2,sticky='w',pady=5)
+        self.ladder_format.grid(row=16,column=0,columnspan=2,sticky='w',pady=5)
         self.ladder_format.grid_remove()
         f=self.tab('Authors'); self.add_btn=ttk.Button(f,text='+ Add author',command=self.add_author); self.add_btn.pack(anchor='w')
         ttk.Label(f,text='One to five authors. Author count is calculated automatically.').pack(anchor='w',pady=5)
@@ -237,50 +256,74 @@ class Editor:
                 ent=ttk.Combobox(f,textvariable=v,width=w,values=['Engr.','Dr.'],state='readonly') if c==1 else ttk.Entry(f,textvariable=v,width=w)
                 ent.grid(row=i,column=c,sticky='ew',padx=(0,8),pady=6); widgets.append(ent)
             self.signatory_rows[k]=widgets
-        self.vars['signed-approval-sheet'].trace_add('write',lambda *_:self.update_signatories()); self.vars['finished'].trace_add('write',lambda *_:self.update_signatories())
-        for w,fn in [(self.college_combo,self.college_changed),(self.type_combo,self.degree_changed),(self.degree_combo,self.degree_changed)]: w.bind('<<ComboboxSelected>>',fn)
-        self.vars['college'].trace_add('write',lambda *_:self.refresh_catalog())
-        self.proposal.trace_add('write',lambda *_:self.document_changed())
+        self.vars['signed-approval-sheet'].trace_add('write',lambda *_:self.update_signatories()); self.vars['finished'].trace_add('write',lambda *_:self.status_changed('finished'))
         self.vars['degree-type'].trace_add('write',lambda *_:self.degree_changed())
-        self.vars['degree'].trace_add('write',lambda *_:self.degree_changed())
-        if self.vars['degree'].get()=='Electronics and Communications Engineering' and self.vars['degree-type'].get() in (BS,LADDER): self.vars['degree'].set('Electronics Engineering')
-        self.refresh_catalog(); self.degree_changed()
-        f=self.tab('References & files'); f.columnconfigure(1,weight=1)
-        self.combo(f,0,'bibliography-style','Bibliography style',['apalike','IEEEtr'],True)
-        for i,(k,l) in enumerate(OTHER[:2],1):
+        self.program.trace_add('write',lambda *_:self.program_changed())
+        self.program_changed()
+        f=self.scroll_area(self.tab('Build & Files')); f.columnconfigure(1,weight=1)
+        self.stage=tk.StringVar(value=infer_stage(self.values['include-only']))
+        self.last_stage=self.stage.get()
+        ttk.Label(f,text='Thesis stage').grid(row=0,column=0,sticky='w',padx=(0,10),pady=5)
+        stage_combo=ttk.Combobox(f,textvariable=self.stage,values=list(STAGES),state='readonly',width=20)
+        stage_combo.grid(row=0,column=1,sticky='w',pady=5)
+        self.finished_checkbox=ttk.Checkbutton(f,text='Finished Document',variable=self.vars['finished'])
+        self.finished_checkbox.grid(row=0,column=2,sticky='w',padx=(10,0),pady=5)
+        self.finished_checkbox.grid_remove()
+        self.stage_summary=tk.StringVar()
+        ttk.Label(f,textvariable=self.stage_summary,wraplength=680,justify='left').grid(row=1,column=0,columnspan=3,sticky='w',pady=6)
+        ttk.Separator(f).grid(row=2,column=0,columnspan=3,sticky='ew',pady=8)
+        self.combo(f,3,'bibliography-style','Bibliography style',['apalike','IEEEtr'],True)
+        ttk.Label(f,text='Bibliography source: manuscript/M13references.bib').grid(row=4,column=0,columnspan=3,sticky='w',pady=4)
+        ttk.Checkbutton(f,text='Include signed approval sheet (requires Finished Document)',variable=self.vars['signed-approval-sheet']).grid(row=5,column=0,columnspan=3,sticky='w',pady=4)
+        for i,(k,l) in enumerate(OTHER[:2],6):
             entry=self.entry(f,i,k,l)
             label=f.grid_slaves(row=i,column=0)[0]
             browse=ttk.Button(f,text='Browse…',command=lambda key=k:self.browse_pdf(key)); browse.grid(row=i,column=2,pady=5)
             self.approval_rows[k]=[label,entry,browse]
-        ttk.Label(f,text='Only the approval PDF for the active manuscript format is shown. Doctoral manuscripts use the graduate PDF. Paths are relative to the _LaTeX folder.',wraplength=680).grid(row=4,column=0,columnspan=3,sticky='w',pady=12)
+        ttk.Label(f,text='Place the signed PDF in _LaTeX/figure/ (or another folder inside _LaTeX). Only the active degree format is shown. Commit the PDF with the configuration.',wraplength=680).grid(row=8,column=0,columnspan=3,sticky='w',pady=6)
         self.update_level_visibility()
-        f=self.tab('Partial build'); self.full=tk.BooleanVar(value=self.values['include-only']=='all')
-        ttk.Checkbutton(f,text='Compile entire manuscript',variable=self.full,command=self.toggle_parts).pack(anchor='w')
-        self.parts_frame=self.scroll_area(f); self.part_widgets=[]
-        for i,(k,l) in enumerate(PARTS):
-            v=tk.BooleanVar(value=self.full.get() or k in parts); self.part_vars[k]=v
-            w=ttk.Checkbutton(self.parts_frame,text=k+' — '+l,variable=v); w.grid(row=i,column=0,sticky='w',pady=2); self.part_widgets.append(w)
-        bar=ttk.Frame(self.parts_frame); bar.grid(row=8,column=0,sticky='w',pady=(12,4))
+        ttk.Separator(f).grid(row=9,column=0,columnspan=3,sticky='ew',pady=8)
+        bar=ttk.Frame(f); bar.grid(row=10,column=0,columnspan=3,sticky='w',pady=(8,4))
         ttk.Label(bar,text='Appendices',font=('TkDefaultFont',11,'bold')).pack(side='left',padx=(0,10))
         ttk.Button(bar,text='+ Add existing .tex',command=self.add_appendix).pack(side='left',padx=3)
         ttk.Button(bar,text='+ Create appendix',command=self.create_appendix).pack(side='left',padx=3)
-        self.appendix_frame=ttk.Frame(self.parts_frame); self.appendix_frame.grid(row=9,column=0,sticky='ew')
-        self.appendix_vars={a:tk.BooleanVar(value=self.full.get() or a[:3] in parts or a in parts or ('appendices' not in parse(self.text)[1] and a[:3] in ('A01','A08'))) for a,b in self.appendices}
-        self.render_appendices(); self.toggle_parts()
-    def refresh_catalog(self):
-        college=self.vars['college'].get(); self.dept_combo.configure(values=DEPARTMENTS.get(college,[]))
-        self.type_combo.configure(values=DEGREE_TYPES)
-        self.degree_combo.configure(values=list(DEGREES.get(college,{}).get(self.vars['degree-type'].get(),{})))
-    def college_changed(self,event=None):
-        self.refresh_catalog(); opts=DEPARTMENTS.get(self.vars['college'].get(),[])
-        if self.vars['department'].get() not in opts: self.vars['department'].set(opts[0] if opts else '')
-        self.vars['degree'].set(''); self.vars['degree-abbreviation'].set('')
+        ttk.Label(f,text='PRO1 / PRO2: select optional appendices. PRO3: all registered appendices are eligible; publication and vita switches still apply. Remove unregisters a file without deleting it.',wraplength=680).grid(row=11,column=0,columnspan=3,sticky='w',pady=4)
+        self.appendix_frame=ttk.Frame(f); self.appendix_frame.grid(row=12,column=0,columnspan=3,sticky='ew')
+        self.appendix_vars={a:tk.BooleanVar(value=self.stage.get()=='PRO3' or a[:3] in parts or a in parts) for a,b in self.appendices}
+        self.render_appendices()
+        self.stage.trace_add('write',lambda *_:self.stage_changed())
+        self.stage_changed(initial=True)
+    def stage_changed(self,initial=False):
+        stage=self.stage.get()
+        if stage != 'PRO3':
+            self.finished_checkbox.grid_remove()
+            if self.vars['finished'].get(): self.vars['finished'].set(False)
+        else:
+            self.finished_checkbox.grid()
+        self.document_changed()
+        if stage not in STAGES:
+            self.stage_summary.set('The existing custom selection does not match a PRO preset. Choose a stage before saving.')
+            return
+        if not initial and stage!=self.last_stage and self.last_stage=='PRO3':
+            for v in self.appendix_vars.values(): v.set(False)
+        self.vars['results-and-discussions'].set(stage=='PRO3')
+        self.vars['conclusions'].set(stage=='PRO3')
+        status='Proposal' if stage=='PRO1' else 'Non-proposal manuscript'
+        self.stage_summary.set(status+'. Included chapters: '+', '.join(l for k,l in PARTS if k in STAGES[stage])+'.'+(' Finished Document is available only in PRO3.' if stage!='PRO3' else ''))
+        self.last_stage=stage
+        self.toggle_parts()
+    def program_changed(self,event=None):
+        presets=PROGRAMS[self.program.get()]
+        self.type_combo.configure(values=list(presets))
+        if self.vars['degree-type'].get() not in presets:
+            self.vars['degree-type'].set(BS)
+        else:
+            self.degree_changed()
     def degree_changed(self,event=None):
-        self.refresh_catalog(); kind=self.vars['degree-type'].get(); degree=self.vars['degree'].get()
-        code=DEGREES.get(self.vars['college'].get(),{}).get(kind,{}).get(degree)
-        was_readonly=self.abbr_entry.instate(['readonly']); self.abbr_entry.configure(state='normal')
-        if code: self.vars['degree-abbreviation'].set(code); self.abbr_entry.configure(state='readonly')
-        elif was_readonly: self.vars['degree-abbreviation'].set('')
+        kind=self.vars['degree-type'].get()
+        degree,code=PROGRAMS[self.program.get()].get(kind, ('',''))
+        self.vars['degree'].set(degree)
+        self.vars['degree-abbreviation'].set(code)
         doctoral=kind==PHD
         if kind!=LADDER: self.vars['graduate'].set(kind in (MEP,MS,PHD))
         self.vars['phd'].set(doctoral)
@@ -294,9 +337,16 @@ class Editor:
         active='approval-graduate' if self.vars['graduate'].get() else 'approval-undergraduate'
         for k,widgets in self.approval_rows.items():
             for w in widgets: w.grid() if k==active else w.grid_remove()
+    def status_changed(self,source):
+        stage=self.stage.get() if self.stage is not None else infer_stage(self.values['include-only'])
+        if stage!='PRO3' and self.vars['finished'].get():
+            self.vars['finished'].set(False)
+        self.document_changed()
+        self.update_signatories()
     def document_changed(self,event=None):
-        # Derive the existing configuration key; no LaTeX changes needed.
-        self.vars['document-type'].set(document_type(self.vars['degree-type'].get(), self.proposal.get()))
+        # Only PRO1 is a proposal. Degree type determines thesis/dissertation.
+        stage=self.stage.get() if self.stage is not None else infer_stage(self.values['include-only'])
+        self.vars['document-type'].set(document_type(self.vars['degree-type'].get(),stage=='PRO1'))
     def update_signatories(self):
         if not hasattr(self,'signatory_rows'): return
         for k,widgets in self.signatory_rows.items():
@@ -372,7 +422,10 @@ class Editor:
         ttk.Button(row,text='Remove',command=remove).pack(side='left')
         self.add_btn.state(['disabled'] if len(self.author_rows)>=5 else ['!disabled'])
     def toggle_parts(self):
-        for w in self.part_widgets+getattr(self,'appendix_widgets',[]): w.state(['disabled'] if self.full.get() else ['!disabled'])
+        full=self.stage.get()=='PRO3'
+        for v in self.appendix_vars.values():
+            if full: v.set(True)
+        for w in self.appendix_widgets: w.state(['disabled'] if full else ['!disabled'])
     def browse_pdf(self,key):
         base=self.path.parent.parent; name=filedialog.askopenfilename(parent=self.root,initialdir=base/'figure',filetypes=[('PDF files','*.pdf')]);
         if not name: return
@@ -381,7 +434,7 @@ class Editor:
         self.vars[key].set('./'+relative.as_posix())
     def collect(self,check=True):
         self.document_changed()
-        updates={}; boolkeys={k for k,_ in BOOLS}; prose={k for k,_ in META+PEOPLE}|{title_key(k) for k,_ in PEOPLE}
+        updates={}; boolkeys={k for k,_ in BOOLS}; prose={'title','keywords','group-id'}|{k for k,_ in PEOPLE}|{title_key(k) for k,_ in PEOPLE}
         for k,v in self.vars.items():
             s=('true' if v.get() else 'false') if k in boolkeys else v.get().strip()
             if self.plain.get() and k in prose and s!=self.values[k]: s=escape_plain(s)
@@ -391,18 +444,30 @@ class Editor:
         if self.plain.get():
             rows=[tuple(escape_plain(v) if v!=self.author_origins[row][j] else v for j,v in enumerate(pair)) for (row,_,_),pair in zip(self.author_rows,rows)]
         if rows!=self.author_baseline: updates['authors']=author_value(rows)
-        selected=[k for k,_ in PARTS if self.part_vars[k].get()]+[a for a,b in self.appendices if self.appendix_vars[a].get()]
-        if self.appendices!=self.appendix_baseline: updates['appendices']=author_value(self.appendices) if self.appendices else ''
-        if self.full.get(): updates['include-only']='all'
+        stage=self.stage.get()
+        if stage not in STAGES:
+            if check: raise ValueError('Choose PRO1, PRO2 or PRO3 before saving.')
+            selected=[]
         else:
-            if check and not selected: raise ValueError('Select at least one section or enable full compilation.')
-            # Preserve an unchanged selection's original formatting and order.
-            updates['include-only']=', '.join(selected)
+            selected=list(STAGES[stage])+[a for a,b in self.appendices if self.appendix_vars[a].get()]
+        if self.appendices!=self.appendix_baseline: updates['appendices']=author_value(self.appendices) if self.appendices else ''
+        if stage=='PRO3': updates['include-only']='all'
+        elif stage in STAGES: updates['include-only']=', '.join(selected)
+        else: updates['include-only']=self.values['include-only']
         if check:
+            if updates['finished']=='true' and stage!='PRO3': raise ValueError('Finished Document requires PRO3.')
+            if updates['document-type']!=document_type(updates['degree-type'],stage=='PRO1'): raise ValueError('Document type does not match the PRO stage.')
             if updates['phd']=='true' and updates['graduate']!='true': raise ValueError('PhD mode requires graduate mode.')
             if not updates['title'] or not updates['document-type']: raise ValueError('Thesis title and document type are required.')
-            if updates['degree-type'] not in DEGREE_TYPES: raise ValueError('Select one of the five supported degree types.')
-            if not updates['degree'] or not updates['degree-abbreviation'] or not updates['degree-type']: raise ValueError('Select a degree and enter its abbreviation if no preset is available.')
+            presets=PROGRAMS[self.program.get()]
+            if updates['degree-type'] not in presets: raise ValueError('Select a supported degree type for this engineering program.')
+            if (updates['degree'],updates['degree-abbreviation'])!=presets[updates['degree-type']]: raise ValueError('Degree metadata does not match the selected program and degree type.')
+            if (updates['college'],updates['department'])!=(GCOE,DECEE): raise ValueError('This configurator is for GCOE DECEE only.')
+            if updates['finished']=='true' and updates['signed-approval-sheet']=='true':
+                key='approval-graduate' if updates['graduate']=='true' else 'approval-undergraduate'
+                base=self.path.parent.parent.resolve(); pdf=(base/updates[key]).resolve()
+                if not pdf.is_relative_to(base) or not pdf.is_file() or pdf.suffix.lower()!='.pdf':
+                    raise ValueError('Select an existing approval PDF inside the _LaTeX folder.')
             for a,b in self.appendices:
                 if not (self.path.parent/(a+'.tex')).is_file(): raise ValueError('Missing registered appendix: '+a+'.tex')
             for k,v in updates.items():

@@ -35,9 +35,9 @@ On macOS or Linux, use `python3 thesis_configurator.py` if your Python installat
 | **Thesis details** | Engineering program, degree type, group ID, title, keywords, defense date, and document options. The college, department, degree name, abbreviation, and document type are determined automatically. |
 | **Authors** | Add one to five authors. Enter each surname and given names/initials separately. |
 | **Signatories** | Enter the adviser, panel chair, examiners, and other applicable signatories. The available fields depend on the degree and manuscript format. |
-| **Build & Files** | Select the PRO stage, bibliography style, approval PDF, and appendices. |
+| **Build & Files** | Select the PRO stage, open chapter files, and configure the bibliography style, approval PDF, and appendices. |
 
-For a ladderized program, select the graduate manuscript and approval format if appropriate to your submission.
+For a ladderized program, select the graduate manuscript and approval format if appropriate to your submission. The original undergraduate title page uses the title as entered, in regular normal-sized text, and identifies the department. The graduate title page uses a large bold uppercase title and identifies the Graduate School. Both display the compilation date as Month Day, Year.
 
 Use **Today (at compilation)** to use the date on which LaTeX compiles the manuscript, or choose a fixed defense date using the calendar.
 
@@ -47,7 +47,7 @@ Click **Save configuration** when done. The configurator updates [manuscript/00c
 
 ### Choose your PRO stage
 
-The stage in **Build & Files** determines which main chapters appear and whether the manuscript is a proposal.
+The stage in **Build & Files** determines which main chapters appear and whether the manuscript is a proposal. The seven chapter buttons open their respective LaTeX source files in your system’s associated editor. Chapters not included in the selected stage are disabled and labeled **Unlocked at PRO2** or **Unlocked at PRO3**. Changing the stage updates the buttons immediately; save the configuration to apply the stage to the manuscript build. If a chapter does not open, associate .tex files with your preferred editor or open it directly in your repository.
 
 | Chapter | PRO1 | PRO2 | PRO3 |
 | --- | :---: | :---: | :---: |

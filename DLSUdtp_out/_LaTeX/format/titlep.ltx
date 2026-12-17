@@ -7,19 +7,27 @@
 		\includegraphics[width=0.14\textwidth]{../format/DLSU_Logo} 
 		\vspace{4ex}
 
-		% Use the original undergraduate title styling for every degree.
-		\begin{Spacing}{1.5}
-			{\documentTitle}
-		\end{Spacing}
+		\ifGrad
+			\begin{Spacing}{1.5} 
+				{\bfseries \Large \MakeTextUppercase{\documentTitle}}
+			\end{Spacing}
+		\else
+			\begin{Spacing}{1.5} 
+				{\documentTitle}
+			\end{Spacing}
+		\fi
 		\vfill
 
 		\rule{3cm}{0.5pt}\\
 		\vfill
 
 		A \documentType \\
-		% Keep the department and faculty wording for every degree.
-		Presented to the Faculty of the \\
-		\department \\
+		Presented to the \ifGrad \else Faculty of the \fi \\
+		\ifGrad
+			Graduate School of the \\
+		\else
+			\department \\
+		\fi
 		\college \\
 		De La Salle University \\
 		\vfill

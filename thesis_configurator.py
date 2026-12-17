@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""DLSU DECEE Thesis Configuration V10 editor. Python 3.9+, standard library only."""
+"""DLSU DECEE Thesis Configuration V11 editor. Python 3.9+, standard library only."""
 from pathlib import Path
 import re
 import os
+import subprocess
+import sys
 import tempfile
 import tkinter as tk
 import calendar
@@ -19,6 +21,25 @@ BOOLS = [('draft','Show writing guides'),('line-numbers','Show line numbers'),('
 OTHER = [('approval-undergraduate','Undergraduate approval PDF'),('approval-graduate','Graduate approval PDF'),('hyphenation','Custom hyphenation')]
 PARTS = [('M06','Introduction'),('M07','Literature review'),('M08','Theoretical considerations'),('M09','Design considerations'),('M10','Methodology'),('M11','Results and discussions'),('M12','Conclusions')]
 STAGES = {'PRO1': tuple(k for k,_ in PARTS[:2]), 'PRO2': tuple(k for k,_ in PARTS[:5]), 'PRO3': tuple(k for k,_ in PARTS)}
+CHAPTER_FILES = {
+    'M06': 'M06introduction.tex',
+    'M07': 'M07literature_review.tex',
+    'M08': 'M08theoretical_considerations.tex',
+    'M09': 'M09design_considerations.tex',
+    'M10': 'M10methodology.tex',
+    'M11': 'M11results_and_discussions.tex',
+    'M12': 'M12conclusions.tex',
+}
+CHAPTER_UNLOCK = {key: next(stage for stage, ids in STAGES.items() if key in ids)
+                  for key, _ in PARTS}
+
+def chapter_access(stage, key):
+    if key in STAGES.get(stage, ()):
+        return True, ''
+    if stage not in STAGES:
+        return False, 'Select a PRO stage'
+    return False, 'Unlocked at ' + CHAPTER_UNLOCK[key]
+
 def infer_stage(include_only):
     if include_only == 'all': return 'PRO3'
     main = {p.strip() for p in include_only.split(',') if p.strip().startswith('M')}
@@ -271,7 +292,18 @@ class Editor:
         self.finished_checkbox.grid_remove()
         self.stage_summary=tk.StringVar()
         ttk.Label(f,textvariable=self.stage_summary,wraplength=680,justify='left').grid(row=1,column=0,columnspan=3,sticky='w',pady=6)
-        ttk.Separator(f).grid(row=2,column=0,columnspan=3,sticky='ew',pady=8)
+        chapters=ttk.LabelFrame(f,text='Manuscript chapters',padding=(10,6))
+        chapters.grid(row=2,column=0,columnspan=3,sticky='ew',pady=8)
+        chapters.columnconfigure(0,weight=1)
+        self.chapter_widgets={}
+        for i,(key,label) in enumerate(PARTS,1):
+            button=ttk.Button(chapters,text=f'{i}. {label}',
+                              command=lambda part=key:self.open_chapter(part))
+            button.grid(row=i-1,column=0,sticky='ew',padx=(0,12),pady=2)
+            hint=ttk.Label(chapters,text='',foreground='#777777',width=22)
+            hint.grid(row=i-1,column=1,sticky='w',pady=2)
+            self.chapter_widgets[key]=(button,hint)
+
         self.combo(f,3,'bibliography-style','Bibliography style',['apalike','IEEEtr'],True)
         ttk.Label(f,text='Bibliography source: manuscript/M13references.bib').grid(row=4,column=0,columnspan=3,sticky='w',pady=4)
         ttk.Checkbutton(f,text='Include signed approval sheet (requires Finished Document)',variable=self.vars['signed-approval-sheet']).grid(row=5,column=0,columnspan=3,sticky='w',pady=4)
@@ -295,6 +327,7 @@ class Editor:
         self.stage_changed(initial=True)
     def stage_changed(self,initial=False):
         stage=self.stage.get()
+        self.update_chapter_buttons()
         if stage != 'PRO3':
             self.finished_checkbox.grid_remove()
             if self.vars['finished'].get(): self.vars['finished'].set(False)
@@ -312,6 +345,32 @@ class Editor:
         self.stage_summary.set(status+'. Included chapters: '+', '.join(l for k,l in PARTS if k in STAGES[stage])+'.'+(' Finished Document is available only in PRO3.' if stage!='PRO3' else ''))
         self.last_stage=stage
         self.toggle_parts()
+    def update_chapter_buttons(self):
+        for key,(button,hint) in self.chapter_widgets.items():
+            enabled,reason=chapter_access(self.stage.get(),key)
+            button.state(['!disabled'] if enabled else ['disabled'])
+            hint.configure(text=reason)
+
+    def open_chapter(self,key):
+        # A chapter shortcut never changes the current stage or manuscript.
+        if not chapter_access(self.stage.get(),key)[0]:
+            return
+        path=self.path.parent/CHAPTER_FILES[key]
+        if not path.is_file():
+            messagebox.showerror('Chapter file not found',str(path),parent=self.root)
+            return
+        try:
+            path=path.resolve()
+            if sys.platform=='win32':
+                os.startfile(str(path))
+            else:
+                subprocess.Popen(['open' if sys.platform=='darwin' else 'xdg-open',str(path)])
+            self.status.set('Requested opening '+path.name+' in your default editor.')
+        except OSError as e:
+            messagebox.showerror('Cannot open chapter',
+                f'{path}\n\n{e}\n\nOpen the file in your LaTeX editor manually, or associate .tex files with it.',
+                parent=self.root)
+
     def program_changed(self,event=None):
         presets=PROGRAMS[self.program.get()]
         self.type_combo.configure(values=list(presets))
